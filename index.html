@@ -2078,7 +2078,7 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
     let baseEditingId = null;
     let geoLayerEditingId = null;
 
-    const GEOPORTAL_API_BASE = (window.GEOPORTAL_API_URL || 'https://geoportal-favelas.onrender.com').replace(/\/$/, '');
+    const GEOPORTAL_API_BASE = (window.GEOPORTAL_API_URL || 'https://geoportal-dados-de-favelas.onrender.com').replace(/\/$/, '');
 
     async function apiRequest(path, options = {}) {
         const normalizedPath = path.startsWith('/') ? path : `/${path}`;
