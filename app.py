@@ -51,6 +51,8 @@ def add_cors_headers(response):
             "Content-Type, Authorization, X-Requested-With"
         )
         response.headers["Access-Control-Max-Age"] = "86400"
+        # Permite que o frontend leia o nome do arquivo no download de dados.
+        response.headers["Access-Control-Expose-Headers"] = "Content-Disposition"
 
         vary = response.headers.get("Vary")
         if vary:
@@ -74,6 +76,32 @@ def db_connect():
     if not database_url:
         raise RuntimeError("DATABASE_URL não foi configurada no Render.")
     return psycopg2.connect(database_url, connect_timeout=10)
+
+
+# Bases institucionais que devem existir mesmo em bancos já populados
+# (a carga inicial do frontend só roda quando o banco está vazio).
+SEED_BASES = [
+    {
+        "instituicao": "IDEA Atlas",
+        "nomeBase": "IDEA ATLAS - Portas de Favelas",
+        "abrangencia": ["BR"],
+        "camadas": [
+            {"nome": "Portas de Favelas", "formato": "WebGIS", "link": ""}
+        ],
+    },
+]
+
+
+def ensure_seed_bases(cur):
+    """Insere as bases de SEED_BASES se ainda não existirem. Não altera banco vazio
+    (nesse caso a carga inicial do frontend já inclui as bases)."""
+    cur.execute("SELECT COUNT(*) FROM commap_bases")
+    if cur.fetchone()[0] == 0:
+        return
+    for base in SEED_BASES:
+        cur.execute("SELECT 1 FROM commap_bases WHERE lower(nome_base)=lower(%s) LIMIT 1", (base["nomeBase"],))
+        if not cur.fetchone():
+            insert_base(cur, base)
 
 
 def init_db():
@@ -134,6 +162,7 @@ def init_db():
                 cur.execute("ALTER TABLE commap_layers ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()")
                 cur.execute("CREATE INDEX IF NOT EXISTS idx_commap_layers_tipo ON commap_layers (tipo)")
                 cur.execute("CREATE INDEX IF NOT EXISTS idx_commap_layers_owner ON commap_layers (owner_user_id)")
+                ensure_seed_bases(cur)
     finally:
         conn.close()
     DB_READY = True
