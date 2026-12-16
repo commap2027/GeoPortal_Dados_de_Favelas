@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ComMap-TEC | GeoPortal de Favelas</title>
+<title>ComMap-TEC | GeoPortal de Favelas – Visualizador de Dados de Favelas</title>
 
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -289,6 +289,28 @@
 
     .header-brand h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.5px; }
     .header-brand span { font-size: 0.72rem; color: #CBD5E1; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; }
+
+    /* Destaque do FOCO em FAVELA */
+    .foco-favela { color: #F59E0B; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; }
+    .foco-favela-selo {
+        display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+        background: #F59E0B; color: #111827; font-size: .68rem; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 1px; padding: 3px 9px; border-radius: 999px;
+        margin-top: 4px;
+    }
+    .header-brand .foco-favela-selo { color: #111827; font-size: .62rem; letter-spacing: .8px; margin-top: 2px; }
+    .landing-brand-text .foco-favela-selo { color: #111827; font-size: .7rem; }
+    .header-brand h1 .foco-favela, .landing-brand-text h1 .foco-favela {
+        color: #F59E0B !important; font-size: inherit !important; font-weight: 800 !important;
+        letter-spacing: .5px !important; text-transform: uppercase !important;
+    }
+    .map-foco-favela {
+        position: absolute; left: 50%; top: 16px; transform: translateX(-50%); z-index: 1100;
+        background: rgba(17,24,39,.88); color: #fff; border-left: 4px solid #F59E0B; border-radius: 10px;
+        padding: 8px 16px; font-size: .82rem; font-weight: 600; box-shadow: 0 4px 16px #0004;
+        pointer-events: none; text-align: center; max-width: calc(100vw - 32px);
+    }
+    .map-foco-favela b { color: #F59E0B; text-transform: uppercase; letter-spacing: 1px; }
 
     .search-container {
         display: flex;
@@ -1038,22 +1060,6 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
   }
 }
 </style>
-<style id="landing-fundo-3d">
-/* Fundo 3D animado da landing: um morro de favela em perspectiva, com curvas de nível, malha de dados e rede colaborativa.
-   Só ativa se o WebGL funcionar (classe .has-3d); caso contrário a foto original continua como fundo. */
-#landing-page .lp-bg3d{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
-#landing-page.has-3d .lp-bg3d{opacity:1}
-#landing-page .lp-bg3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#landing-page .lp-bg3d-shade{position:absolute;inset:0;
- background:
-  radial-gradient(120% 90% at 70% 55%,rgba(7,15,29,0) 35%,rgba(7,15,29,.55) 100%),
-  linear-gradient(100deg,rgba(7,15,29,.90) 0%,rgba(7,15,29,.68) 38%,rgba(7,15,29,.22) 72%,rgba(7,15,29,.12) 100%)}
-#landing-page.has-3d{background:#0b1220}
-@media (max-width:1000px){
- #landing-page .lp-bg3d-shade{background:linear-gradient(180deg,rgba(7,15,29,.80) 0%,rgba(7,15,29,.62) 50%,rgba(7,15,29,.78) 100%)}
-}
-</style>
-
 </head>
 <body>
 
@@ -1061,13 +1067,13 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
      PÁGINA DE CHAMADA (LANDING PAGE - SOBREPÕE O MAPA INICIALMENTE)
      ========================================================================== -->
 <div id="landing-page">
-    <div class="lp-bg3d" aria-hidden="true"><canvas id="lp-bg3d-canvas"></canvas><div class="lp-bg3d-shade"></div></div>
     <header class="landing-header">
         <div class="landing-brand-group">
             <img src="./static/1_logo_color_ComMap.png" alt="ComMap-TEC Logo" class="landing-logo" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'70\' height=\'70\' fill=\'%23F59E0B\' viewBox=\'0 0 16 16\'><path d=\'M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z\'/></svg>'">
             <div class="landing-brand-text">
-                <h1>GeoPortal de Dados de Favela</h1>
+                <h1>GeoPortal de Dados de <span class="foco-favela" style="font-size:inherit;letter-spacing:.5px">Favela</span></h1>
                 <span>ComMap-TEC</span>
+                <em class="foco-favela-selo" style="font-style:normal"><i class="fas fa-crosshairs"></i> Foco em Favelas</em>
             </div>
         </div>
         
@@ -1080,7 +1086,7 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
     <main class="lp">
         <section class="lp-hero">
             <div class="lp-copy">
-                <h2>Acesse e Construa Dados Geoespaciais de Favelas do Brasil <span>de Forma Colaborativa</span></h2>
+                <h2>Acesse e Construa Dados Geoespaciais de <span style="color:#fff;border-bottom:4px solid #F59E0B;padding-bottom:1px">Favelas</span> do Brasil <span>de Forma Colaborativa</span></h2>
                 <p>O <strong>ComMap</strong> constitui um ecossistema de pesquisa e extensão voltado a explorar, disseminar e co-desenhar possibilidades de integração entre ferramentas e métodos de mapeamento comunitário. Mediante o emprego de recursos cartográficos abertos e inovadores, a iniciativa articula-se com (e para) usuários de territórios vulnerabilizados, promovendo a formação de atores locais na apropriação prática, técnica e crítica das geotecnologias.</p>
                 <div class="lp-actions">
                     <button class="landing-btn" onclick="entrarNoApp()"><i class="fas fa-map-marked-alt"></i> Entrar no GeoPortal</button>
@@ -1143,12 +1149,13 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
 <header>
     <div class="header-left">
         <div class="header-brand">
-            <h1>GeoPortal de Favelas</h1>
-            <span>Produzido pela trilha formativa ComMap-TEC</span>
+            <h1>GeoPortal de <span class="foco-favela" style="font-size:inherit;letter-spacing:.5px">Favelas</span></h1>
+            <span>Visualizador de dados de favelas · ComMap-TEC</span>
+            <em class="foco-favela-selo" style="font-style:normal"><i class="fas fa-crosshairs"></i> Foco em Favelas</em>
         </div>
         
         <div class="search-container">
-            <input type="text" id="inputBusca" placeholder="Buscar dado, base, instituição ou formato globalmente..." onkeyup="verificarEnterGlobal(event)">
+            <input type="text" id="inputBusca" placeholder="Buscar dados de favelas: base, instituição ou formato..." onkeyup="verificarEnterGlobal(event)">
             <button onclick="realizarBuscaGlobal()"><i class="fas fa-search"></i></button>
         </div>
     </div>
@@ -1168,6 +1175,7 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
 <div class="app-container">
     <div id="map-container">
         <div id="map"></div>
+        <div class="map-foco-favela"><i class="fas fa-crosshairs"></i> Visualizador de dados de <b>favelas</b> do Brasil</div>
         <div class="map-overlay-info" id="instrucao-mapa">
             <i class="fas fa-satellite"></i> Selecione um Estado para carregar as matrizes de dados territoriais
         </div>
@@ -1457,345 +1465,6 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
 
 <div id="toast-container" class="toast-container"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-/* ==========================================================================
-   FUNDO 3D DA LANDING — "Território mapeado"
-   Morro em perspectiva com casas em blocos, curvas de nível em âmbar, varredura
-   de levantamento (radar), pontos de dados flutuando e rede de conexões
-   colaborativas. Câmera em órbita lenta + parallax do mouse.
-   Ajustes rápidos: objeto CFG logo abaixo.
-   ========================================================================== */
-(function () {
-    var CFG = {
-        velocidade: 1,        // 1 = normal; 0.5 = mais lento
-        casas: 1,             // multiplicador de densidade das casas
-        pins: 12,             // pontos de dados (pins) flutuando
-        brasas: 260,          // partículas subindo
-        parallax: 1           // intensidade do movimento com o mouse
-    };
-
-    function iniciar() {
-        var lp = document.getElementById('landing-page');
-        var canvas = document.getElementById('lp-bg3d-canvas');
-        if (!lp || !canvas || typeof THREE === 'undefined') return;
-
-        var renderer;
-        try {
-            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-        } catch (e) { return; }
-        if (!renderer || !renderer.getContext()) return;
-
-        var reduzMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var pequeno = Math.min(window.innerWidth, window.innerHeight) < 700;
-        var BG = 0x0b1220;
-
-        renderer.setClearColor(BG, 1);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pequeno ? 1.25 : 1.5));
-
-        var scene = new THREE.Scene();
-        scene.fog = new THREE.Fog(BG, 75, 200);
-        var camera = new THREE.PerspectiveCamera(45, 1, 1, 400);
-
-        /* gerador pseudo-aleatório fixo: o morro é sempre o mesmo */
-        var seed = 20240611;
-        function rnd() {
-            seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-            var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-            t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-            return ((t ^ t >>> 14) >>> 0) / 4294967296;
-        }
-        function sstep(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-
-        /* ---------- relevo ---------- */
-        function altura(x, z) {
-            var a = Math.exp(-(Math.pow(x + 6, 2) / 520 + Math.pow(z + 4, 2) / 380)) * 17;
-            var b = Math.exp(-(Math.pow(x - 40, 2) / 260 + Math.pow(z + 14, 2) / 220)) * 10;
-            var c = Math.exp(-(Math.pow(x + 52, 2) / 200 + Math.pow(z - 6, 2) / 260)) * 7;
-            var n = Math.sin(x * 0.21) * Math.cos(z * 0.17) * 0.45 + Math.sin(x * 0.07 + z * 0.11) * 1.1;
-            return a + b + c + n * (0.35 + 0.65 * sstep(0, 12, a + b + c)) - 0.6;
-        }
-
-        var uTime = { value: 0 };
-
-        var tGeo = new THREE.PlaneGeometry(190, 130, 130, 90);
-        tGeo.rotateX(-Math.PI / 2);
-        tGeo.translate(0, 0, -10);
-        var tp = tGeo.attributes.position;
-        for (var i = 0; i < tp.count; i++) tp.setY(i, altura(tp.getX(i), tp.getZ(i)));
-        tGeo.computeVertexNormals();
-
-        var tMat = new THREE.ShaderMaterial({
-            uniforms: { uTime: uTime },
-            extensions: { derivatives: true },
-            vertexShader: [
-                'varying vec3 vPos; varying float vDepth;',
-                'void main(){ vPos = position; vec4 mv = modelViewMatrix * vec4(position,1.0); vDepth = -mv.z; gl_Position = projectionMatrix * mv; }'
-            ].join('\n'),
-            fragmentShader: [
-                'precision highp float;',
-                'varying vec3 vPos; varying float vDepth; uniform float uTime;',
-                'void main(){',
-                '  vec3 base = mix(vec3(0.035,0.060,0.115), vec3(0.075,0.105,0.185), smoothstep(0.0,18.0,vPos.y));',
-                '  float cv = vPos.y * 0.5;',
-                '  float fc = abs(fract(cv) - 0.5); float fwc = fwidth(cv);',
-                '  float cont = 1.0 - smoothstep(0.5 - fwc*1.6, 0.5 - fwc*0.4, fc);',
-                '  float gx = vPos.x / 8.0; float gz = vPos.z / 8.0;',
-                '  float fgx = abs(fract(gx) - 0.5); float fgz = abs(fract(gz) - 0.5);',
-                '  float wx = fwidth(gx); float wz = fwidth(gz);',
-                '  float grade = max(1.0 - smoothstep(0.5 - wx*1.5, 0.5 - wx*0.3, fgx), 1.0 - smoothstep(0.5 - wz*1.5, 0.5 - wz*0.3, fgz));',
-                '  vec3 col = base;',
-                '  col += vec3(0.20,0.33,0.55) * grade * 0.16;',
-                '  col += vec3(0.96,0.62,0.04) * cont * 0.34 * smoothstep(0.4,3.0,vPos.y);',
-                '  float r = distance(vPos.xz, vec2(-6.0,-4.0));',
-                '  float cabeca = fract(uTime * 0.045) * 170.0;',
-                '  float anel = exp(-pow((r - cabeca) * 0.22, 2.0));',
-                '  col += vec3(1.0,0.72,0.20) * anel * (0.18 + 0.55*cont + 0.15*grade) * (1.0 - cabeca/190.0);',
-                '  float f = smoothstep(80.0, 205.0, vDepth);',
-                '  col = mix(col, vec3(0.043,0.071,0.125), f);',
-                '  gl_FragColor = vec4(col, 1.0);',
-                '}'
-            ].join('\n')
-        });
-        scene.add(new THREE.Mesh(tGeo, tMat));
-
-        /* ---------- casas (instanciadas) ---------- */
-        var passo = (pequeno ? 3.1 : 2.2) / Math.sqrt(CFG.casas);
-        var cand = [];
-        for (var gx = -78; gx <= 80; gx += passo) {
-            for (var gz = -50; gz <= 34; gz += passo) {
-                var x = gx + (rnd() - 0.5) * passo * 0.7;
-                var z = gz + (rnd() - 0.5) * passo * 0.7;
-                var h0 = altura(x, z);
-                var dens = Math.pow(Math.min(1, Math.max(0, (h0 + 0.5) / 11)), 0.7) * 0.92 + 0.05;
-                if (rnd() < dens) cand.push({ x: x, z: z, h0: h0 });
-            }
-        }
-        var bGeo = new THREE.BoxGeometry(1, 1, 1);
-        bGeo.translate(0, 0.5, 0);
-        var bMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-        var casas = new THREE.InstancedMesh(bGeo, bMat, cand.length);
-        var paleta = [0x7a4a3a, 0x8a5a44, 0x9a6a4c, 0x5b6f86, 0x4c6a7a, 0x6e7f94, 0xb08a58, 0x8b7355, 0x5d5a73, 0x3f6b66, 0xa0573f];
-        var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), esc = new THREE.Vector3(), eul = new THREE.Euler(), cor = new THREE.Color();
-        var topos = [];
-        for (var k = 0; k < cand.length; k++) {
-            var c = cand[k];
-            var w = 1.3 + rnd() * 1.4, d = 1.3 + rnd() * 1.4;
-            var andares = 1 + Math.floor(Math.pow(rnd(), 1.6) * (1 + sstep(0, 10, c.h0) * 3.2));
-            var h = 0.9 + andares * 0.95;
-            var baseY = Math.min(c.h0, altura(c.x - w / 2, c.z - d / 2), altura(c.x + w / 2, c.z + d / 2), altura(c.x - w / 2, c.z + d / 2), altura(c.x + w / 2, c.z - d / 2)) - 0.35;
-            pos.set(c.x, baseY, c.z);
-            eul.set(0, (rnd() - 0.5) * 0.9, 0);
-            q.setFromEuler(eul);
-            esc.set(w, h + 0.35, d);
-            m4.compose(pos, q, esc);
-            casas.setMatrixAt(k, m4);
-            cor.setHex(paleta[Math.floor(rnd() * paleta.length)]);
-            var esc2 = 0.62 + rnd() * 0.3;
-            cor.multiplyScalar(esc2);
-            casas.setColorAt(k, cor);
-            topos.push({ x: c.x, y: baseY + h + 0.35, z: c.z, w: w, d: d, h: h, baseY: baseY });
-        }
-        casas.instanceMatrix.needsUpdate = true;
-        casas.instanceColor.needsUpdate = true;
-        scene.add(casas);
-
-        scene.add(new THREE.AmbientLight(0x8294b8, 0.62));
-        var solPoente = new THREE.DirectionalLight(0xffb05a, 1.05); solPoente.position.set(-40, 38, 30); scene.add(solPoente);
-        var luaFria = new THREE.DirectionalLight(0x4a6fa5, 0.38); luaFria.position.set(45, 22, -30); scene.add(luaFria);
-
-        /* ---------- pontos (janelas acesas, brasas, brilho dos pins) ---------- */
-        var vsPts = [
-            'attribute float aSize; attribute float aPhase; attribute float aSpeed;',
-            'uniform float uTime; uniform float uPx; uniform float uMode;',
-            'varying float vAlpha;',
-            'void main(){',
-            '  vec3 p = position;',
-            '  if (uMode > 0.5) { p.y = mod(position.y + uTime * aSpeed, 46.0); p.x += sin(uTime * 0.3 + aPhase * 6.2831) * 1.6; }',
-            '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
-            '  gl_Position = projectionMatrix * mv;',
-            '  float tw = 0.55 + 0.45 * sin(uTime * (0.6 + aSpeed) + aPhase * 6.2831);',
-            '  float fog = 1.0 - smoothstep(90.0, 210.0, -mv.z);',
-            '  vAlpha = tw * fog;',
-            '  if (uMode > 0.5) { vAlpha *= smoothstep(0.0, 5.0, p.y) * (1.0 - smoothstep(34.0, 46.0, p.y)) * 0.8; }',
-            '  gl_PointSize = aSize * uPx * (70.0 / max(1.0, -mv.z));',
-            '}'
-        ].join('\n');
-        var fsPts = [
-            'precision mediump float; uniform vec3 uColor; varying float vAlpha;',
-            'void main(){ float r = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, r); a = a * a; gl_FragColor = vec4(uColor, a * vAlpha); }'
-        ].join('\n');
-        var pxRatio = renderer.getPixelRatio();
-        function criarPontos(n, cb, cor3, modo) {
-            var p = new Float32Array(n * 3), s = new Float32Array(n), ph = new Float32Array(n), sp = new Float32Array(n);
-            for (var i = 0; i < n; i++) {
-                var o = cb(i);
-                p[i * 3] = o.x; p[i * 3 + 1] = o.y; p[i * 3 + 2] = o.z;
-                s[i] = o.s; ph[i] = rnd(); sp[i] = o.v;
-            }
-            var g = new THREE.BufferGeometry();
-            g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-            g.setAttribute('aSize', new THREE.BufferAttribute(s, 1));
-            g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
-            g.setAttribute('aSpeed', new THREE.BufferAttribute(sp, 1));
-            var m = new THREE.ShaderMaterial({
-                uniforms: { uTime: uTime, uPx: { value: pxRatio }, uMode: { value: modo }, uColor: { value: cor3 } },
-                vertexShader: vsPts, fragmentShader: fsPts,
-                transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
-            });
-            var pts = new THREE.Points(g, m);
-            pts.frustumCulled = false;
-            return pts;
-        }
-
-        /* janelas acesas */
-        var nJan = Math.min(topos.length, pequeno ? 220 : 520);
-        var janelas = criarPontos(nJan, function () {
-            var t = topos[Math.floor(rnd() * topos.length)];
-            return { x: t.x + (rnd() - 0.5) * t.w * 0.6, y: t.baseY + 0.5 + rnd() * Math.max(0.2, t.h - 0.6), z: t.z + t.d * 0.52, s: 5 + rnd() * 5, v: 0.2 + rnd() * 0.8 };
-        }, new THREE.Color(1.0, 0.78, 0.35), 0);
-        scene.add(janelas);
-
-        /* brasas / dados subindo */
-        var brasas = criarPontos(pequeno ? Math.round(CFG.brasas * 0.5) : CFG.brasas, function () {
-            return { x: (rnd() - 0.5) * 170, y: rnd() * 46, z: -55 + rnd() * 100, s: 3 + rnd() * 5, v: 0.5 + rnd() * 1.1 };
-        }, new THREE.Color(1.0, 0.70, 0.22), 1);
-        scene.add(brasas);
-
-        /* ---------- pins de dados + rede colaborativa ---------- */
-        var altos = topos.slice().sort(function (a, b) { return b.y - a.y; }).slice(0, 140);
-        var nos = [], escolhidos = [];
-        var tentativas = 0;
-        while (nos.length < CFG.pins && tentativas < 600) {
-            tentativas++;
-            var t = altos[Math.floor(rnd() * altos.length)];
-            var ok = true;
-            for (var e = 0; e < nos.length; e++) {
-                var dx = nos[e].x - t.x, dz = nos[e].z - t.z;
-                if (dx * dx + dz * dz < 150) { ok = false; break; }
-            }
-            if (ok) nos.push({ x: t.x, z: t.z, solo: t.y, y: t.y + 6 + rnd() * 6, fase: rnd() * 6.28 });
-        }
-
-        var amber = new THREE.Color(0xF59E0B);
-        var pinGeoCone = new THREE.ConeGeometry(0.85, 2.4, 14); pinGeoCone.rotateX(Math.PI); pinGeoCone.translate(0, 1.2, 0);
-        var pinGeoEsf = new THREE.SphereGeometry(0.62, 16, 12); pinGeoEsf.translate(0, 2.85, 0);
-        var pinMat = new THREE.MeshBasicMaterial({ color: 0xFBBF24 });
-        var aneis = [], pins = [];
-        var linhasPrumo = [];
-        nos.forEach(function (n) {
-            var g = new THREE.Group();
-            g.add(new THREE.Mesh(pinGeoCone, pinMat));
-            g.add(new THREE.Mesh(pinGeoEsf, pinMat));
-            g.position.set(n.x, n.y, n.z);
-            scene.add(g);
-            pins.push({ g: g, n: n });
-            linhasPrumo.push(n.x, n.solo, n.z, n.x, n.y, n.z);
-            var aMat = new THREE.MeshBasicMaterial({ color: amber, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-            var anel = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.1, 48).rotateX(-Math.PI / 2), aMat);
-            anel.position.set(n.x, n.solo + 0.2, n.z);
-            scene.add(anel);
-            aneis.push({ m: anel, mat: aMat, fase: n.fase });
-        });
-        var prumoGeo = new THREE.BufferGeometry();
-        prumoGeo.setAttribute('position', new THREE.Float32BufferAttribute(linhasPrumo, 3));
-        scene.add(new THREE.LineSegments(prumoGeo, new THREE.LineBasicMaterial({ color: 0xF59E0B, transparent: true, opacity: 0.35, depthWrite: false })));
-
-        var brilho = criarPontos(nos.length, function (i) { return { x: nos[i].x, y: nos[i].y + 2.8, z: nos[i].z, s: 46, v: 0.4 + (i % 3) * 0.2 }; }, new THREE.Color(1.0, 0.72, 0.2), 0);
-        scene.add(brilho);
-
-        var linhaMat = new THREE.ShaderMaterial({
-            uniforms: { uTime: uTime },
-            vertexShader: 'attribute float aT; attribute float aOff; varying float vT; varying float vOff; void main(){ vT = aT; vOff = aOff; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-            fragmentShader: 'precision mediump float; uniform float uTime; varying float vT; varying float vOff; void main(){ float p = fract(uTime * 0.11 + vOff - vT); float a = 0.10 + 0.9 * pow(1.0 - p, 9.0); gl_FragColor = vec4(1.0, 0.72, 0.22, a * 0.9); }',
-            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
-        });
-        var feitos = {};
-        function ligar(a, b) {
-            var chave = a < b ? a + '-' + b : b + '-' + a;
-            if (feitos[chave]) return; feitos[chave] = 1;
-            var A = nos[a], B = nos[b];
-            var mid = new THREE.Vector3((A.x + B.x) / 2, Math.max(A.y, B.y) + Math.hypot(A.x - B.x, A.z - B.z) * 0.22, (A.z + B.z) / 2);
-            var curva = new THREE.QuadraticBezierCurve3(new THREE.Vector3(A.x, A.y + 2.8, A.z), mid, new THREE.Vector3(B.x, B.y + 2.8, B.z));
-            var N = 56, pts = curva.getPoints(N), arr = new Float32Array((N + 1) * 3), ts = new Float32Array(N + 1), off = new Float32Array(N + 1), o = rnd();
-            for (var i = 0; i <= N; i++) { arr[i * 3] = pts[i].x; arr[i * 3 + 1] = pts[i].y; arr[i * 3 + 2] = pts[i].z; ts[i] = i / N; off[i] = o; }
-            var g = new THREE.BufferGeometry();
-            g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-            g.setAttribute('aT', new THREE.BufferAttribute(ts, 1));
-            g.setAttribute('aOff', new THREE.BufferAttribute(off, 1));
-            var l = new THREE.Line(g, linhaMat); l.frustumCulled = false; scene.add(l);
-        }
-        for (var a = 0; a < nos.length; a++) {
-            var dist = [];
-            for (var b = 0; b < nos.length; b++) if (b !== a) dist.push({ b: b, d: Math.pow(nos[a].x - nos[b].x, 2) + Math.pow(nos[a].z - nos[b].z, 2) });
-            dist.sort(function (u, v) { return u.d - v.d; });
-            ligar(a, dist[0].b); if (dist[1]) ligar(a, dist[1].b);
-        }
-
-        /* ---------- câmera, mouse e redimensionamento ---------- */
-        var mx = 0, my = 0, smx = 0, smy = 0;
-        lp.addEventListener('mousemove', function (ev) {
-            mx = (ev.clientX / window.innerWidth - 0.5) * 2;
-            my = (ev.clientY / window.innerHeight - 0.5) * 2;
-        }, { passive: true });
-
-        function ajustar() {
-            var w = window.innerWidth, h = window.innerHeight;
-            renderer.setSize(w, h, false);
-            camera.aspect = w / h;
-            camera.updateProjectionMatrix();
-        }
-        window.addEventListener('resize', ajustar);
-        ajustar();
-
-        var alvo = new THREE.Vector3();
-        function quadro(t) {
-            smx += (mx - smx) * 0.04; smy += (my - smy) * 0.04;
-            var asp = camera.aspect;
-            var raio = 80 * (asp < 1 ? Math.min(1.7, 1 / Math.pow(asp, 0.55)) : 1);
-            var ang = Math.sin(t * 0.06) * 0.42 + smx * 0.10 * CFG.parallax;
-            camera.position.set(Math.sin(ang) * raio - 6, 33 + Math.sin(t * 0.045) * 2.5 - smy * 3.5 * CFG.parallax, Math.cos(ang) * raio * 0.86 - 10);
-            alvo.set(asp < 1 ? -6 : -16, 6, -8);
-            camera.lookAt(alvo);
-
-            for (var i = 0; i < pins.length; i++) {
-                var p = pins[i];
-                p.g.position.y = p.n.y + Math.sin(t * 0.9 + p.n.fase) * 0.7;
-                p.g.rotation.y = t * 0.6 + p.n.fase;
-            }
-            for (var j = 0; j < aneis.length; j++) {
-                var an = aneis[j], f = ((t * 0.28 + an.fase) % 1 + 1) % 1;
-                var s = 1 + f * 7;
-                an.m.scale.set(s, 1, s);
-                an.mat.opacity = (1 - f) * 0.65;
-            }
-        }
-
-        var relogio = new THREE.Clock();
-        var tempo = 0, ativo = true;
-        function laco() {
-            requestAnimationFrame(laco);
-            if (document.hidden || lp.classList.contains('landing-hidden')) { relogio.getDelta(); return; }
-            tempo += Math.min(0.05, relogio.getDelta()) * CFG.velocidade;
-            uTime.value = tempo;
-            quadro(tempo);
-            renderer.render(scene, camera);
-        }
-
-        lp.classList.add('has-3d');
-        if (reduzMovimento) {
-            quadro(6); uTime.value = 6; renderer.render(scene, camera);
-            window.addEventListener('resize', function () { renderer.render(scene, camera); });
-        } else {
-            laco();
-        }
-    }
-
-    if (document.readyState === 'complete') iniciar();
-    else window.addEventListener('load', iniciar);
-})();
-</script>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/shpjs@latest/dist/shp.min.js"></script>
 <script>
@@ -1846,6 +1515,14 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
      * ==========================================================================
      */
     const dadosIniciais = [
+        {
+            instituicao: "IDEA Atlas",
+            nomeBase: "IDEA ATLAS - Portas de Favelas",
+            abrangencia: ['BR'],
+            camadas: [
+                { nome: "Portas de Favelas", formato: "WebGIS", link: "" }
+            ]
+        },
         { 
             instituicao: "CEM / USP", 
             nomeBase: "Base de Dados CEM - Favelas", 
@@ -2078,7 +1755,7 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
     let baseEditingId = null;
     let geoLayerEditingId = null;
 
-    const GEOPORTAL_API_BASE = (window.GEOPORTAL_API_URL || 'https://geoportal-dados-de-favelas.onrender.com').replace(/\/$/, '');
+    const GEOPORTAL_API_BASE = (window.GEOPORTAL_API_URL || 'https://geoportal-favelas.onrender.com').replace(/\/$/, '');
 
     async function apiRequest(path, options = {}) {
         const normalizedPath = path.startsWith('/') ? path : `/${path}`;
@@ -2177,7 +1854,51 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
     let camadasGeodata = [];
     const camadasLeaflet = new Map();
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const safeExternalUrl = value => { try { const u=new URL(String(value||'')); return ['http:','https:'].includes(u.protocol)?u.href:'#'; } catch (_) { return '#'; } };
+    // Links de arquivos armazenados eram salvos como caminho relativo (/api/layers/ID/...),
+    // que o navegador descartava. Agora são resolvidos contra o backend do GeoPortal.
+    const safeExternalUrl = value => {
+        try {
+            let raw=String(value||'').trim();
+            if(raw.startsWith('/api/')) raw=GEOPORTAL_API_BASE+raw;
+            const u=new URL(raw);
+            return ['http:','https:'].includes(u.protocol)?u.href:'#';
+        } catch (_) { return '#'; }
+    };
+    const ehArquivoDoPortal = href => typeof href==='string' && href.startsWith(GEOPORTAL_API_BASE+'/api/layers/') && /\/(geojson|archive)(\?|$)|download=1/.test(href);
+
+    // Download confiável de dados de qualquer usuário: busca o arquivo e salva como blob.
+    // (O atributo "download" é ignorado em links entre domínios diferentes.)
+    async function baixarArquivoPortal(href, nomeSugerido){
+        try{
+            showToast('Preparando download...','info');
+            const response=await fetch(href,{credentials:'include'});
+            if(!response.ok){
+                const err=await response.json().catch(()=>({}));
+                throw new Error(err.error||('Erro HTTP '+response.status));
+            }
+            const blob=await response.blob();
+            let nome=nomeSugerido||'dados';
+            const cd=response.headers.get('Content-Disposition')||'';
+            const m=cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+            if(m) nome=decodeURIComponent(m[1]);
+            else if(!/\.[a-z0-9]{2,7}$/i.test(nome)) nome+=/\/archive/.test(href)?'.zip':'.geojson';
+            const objUrl=URL.createObjectURL(blob);
+            const a=document.createElement('a');
+            a.href=objUrl;a.download=nome;document.body.appendChild(a);a.click();a.remove();
+            setTimeout(()=>URL.revokeObjectURL(objUrl),4000);
+            showToast('Download iniciado: '+nome,'success');
+        }catch(error){
+            console.error('Falha no download:',error);
+            showToast('Não foi possível baixar o arquivo: '+error.message,'error');
+            window.open(href,'_blank','noopener');
+        }
+    }
+    document.addEventListener('click',event=>{
+        const a=event.target.closest&&event.target.closest('a[data-baixar]');
+        if(!a) return;
+        event.preventDefault();
+        baixarArquivoPortal(a.getAttribute('href'),a.dataset.nome);
+    });
 
     function toggleGerenciadorCamadas(){
         const panel=document.getElementById('geodataPanel');
@@ -2410,7 +2131,7 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
             const href=safeExternalUrl(rawHref);
             const ownerActions=l.can_edit?`<button title="Editar camada" onclick="editarCamadaGeodata(${l.id})"><i class="fas fa-pen"></i></button><button class="delete" title="Excluir camada" onclick="excluirCamadaGeodata(${l.id})"><i class="fas fa-trash"></i></button>`:'';
             const tipoLabel=['TMS','XYZ','OAM','ORTOFOTO'].includes(l.tipo)?'TMS / OAM · ORTOFOTO':l.tipo;
-            return `<div class="geodata-layer-row"><input type="checkbox" ${active?'checked':''} onchange="alternarCamadaGeodata(${l.id},this.checked)" aria-label="Visualizar ${escapeHtml(l.nome)}"><div><strong>${escapeHtml(l.nome)}</strong><small>${escapeHtml(tipoLabel)}${l.abrangencia&&l.abrangencia.length?' · '+escapeHtml(l.abrangencia.join(', ')):''}${l.loadError?' · <span style="color:#dc2626">'+escapeHtml(l.loadError)+'</span>':''}</small></div><div class="layer-manage">${(['TMS','XYZ','OAM','ORTOFOTO'].includes(l.tipo)&&active)?`<button title="Ir para a camada" onclick="irParaCamadaGeodata(${l.id})"><i class="fas fa-crosshairs"></i></button>`:''}<a href="${escapeHtml(href)}" target="_blank" rel="noopener" ${['GEOJSON','SHPZIP'].includes(l.tipo)?'download':''}>${['GEOJSON','SHPZIP'].includes(l.tipo)?'Baixar':'Abrir'}</a>${ownerActions}</div></div>`;
+            return `<div class="geodata-layer-row"><input type="checkbox" ${active?'checked':''} onchange="alternarCamadaGeodata(${l.id},this.checked)" aria-label="Visualizar ${escapeHtml(l.nome)}"><div><strong>${escapeHtml(l.nome)}</strong><small>${escapeHtml(tipoLabel)}${l.abrangencia&&l.abrangencia.length?' · '+escapeHtml(l.abrangencia.join(', ')):''}${l.loadError?' · <span style="color:#dc2626">'+escapeHtml(l.loadError)+'</span>':''}</small></div><div class="layer-manage">${(['TMS','XYZ','OAM','ORTOFOTO'].includes(l.tipo)&&active)?`<button title="Ir para a camada" onclick="irParaCamadaGeodata(${l.id})"><i class="fas fa-crosshairs"></i></button>`:''}<a href="${escapeHtml(href)}" target="_blank" rel="noopener" ${(['GEOJSON','SHPZIP'].includes(l.tipo)||l.tipo==='WFS')?'data-baixar="1" data-nome="'+escapeHtml(l.nome)+'"':''}>${(['GEOJSON','SHPZIP'].includes(l.tipo)||l.tipo==='WFS')?'Baixar':'Abrir'}</a>${ownerActions}</div></div>`;
         }).join('');
     }
 
@@ -2718,6 +2439,8 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
                     else if(fmt.includes('csv') || fmt.includes('xls') || fmt.includes('web')) { badgeClass = 'badge-csv'; iconClass = 'fa-table'; }
                     else if(fmt.includes('tif') || fmt.includes('raster')) { badgeClass = 'badge-raster'; iconClass = 'fa-image'; }
 
+                    const hrefCamada=safeExternalUrl(camada.link);
+                    const ehDownloadPortal=ehArquivoDoPortal(hrefCamada);
                     linhasCamadas += `
                         <tr class="layer-row">
                             <td class="layer-name">
@@ -2726,11 +2449,11 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
                             </td>
                             <td><span class="badge ${badgeClass} txt-formato-camada">${escapeHtml(camada.formato)}</span></td>
                             <td class="layer-actions">
-                                <button class="btn-icon copy-btn" data-link="${escapeHtml(safeExternalUrl(camada.link))}" onclick="copiarLink(this.dataset.link)" title="Copiar Endereço">
+                                <button class="btn-icon copy-btn" data-link="${escapeHtml(hrefCamada)}" onclick="copiarLink(this.dataset.link)" title="Copiar Endereço">
                                     <i class="fas fa-copy"></i>
                                 </button>
-                                <a href="${escapeHtml(safeExternalUrl(camada.link))}" target="_blank" rel="noopener noreferrer" class="btn-action" title="Acessar / Download">
-                                    <i class="fas fa-cloud-download-alt"></i> Acessar
+                                <a href="${escapeHtml(hrefCamada)}" target="_blank" rel="noopener noreferrer" class="btn-action" title="Acessar / Download" ${ehDownloadPortal?'data-baixar="1" data-nome="'+escapeHtml(camada.nome_arquivo||camada.nome)+'"':''}>
+                                    <i class="fas fa-cloud-download-alt"></i> ${ehDownloadPortal?'Baixar':'Acessar'}
                                 </a>
                             </td>
                         </tr>
@@ -3016,7 +2739,7 @@ padding:6px 9px;border-radius:8px;font-size:.68rem;font-weight:700;cursor:pointe
                 if(!response.ok)throw new Error(result.error||`Falha ao enviar "${file.name}" (HTTP ${response.status}).`);
                 if(!result.id)throw new Error('O servidor não confirmou o armazenamento do arquivo.');
                 layerId=String(result.id);
-                link=isGeo?`/api/layers/${result.id}/geojson`:`/api/layers/${result.id}/archive`;
+                link=GEOPORTAL_API_BASE+(isGeo?`/api/layers/${result.id}/geojson`:`/api/layers/${result.id}/archive`);
                 nomeArquivo=file.name;
             }
             if(!link&&!url)throw new Error(`Informe uma URL ou selecione um arquivo na fonte "${nome}".`);
