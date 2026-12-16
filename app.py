@@ -31,10 +31,17 @@ app.config.update(
 CORS_ORIGINS = {
     origin.strip().rstrip("/")
     for origin in os.environ.get(
-        "CORS_ORIGINS", "https://geoagreste.github.io"
+        "CORS_ORIGINS",
+        "https://geoagreste.github.io,https://geoportal-dados-de-favelas.onrender.com",
     ).split(",")
     if origin.strip()
 }
+
+
+CORS_ORIGINS.update({
+    "https://geoagreste.github.io",
+    "https://geoportal-dados-de-favelas.onrender.com",
+})
 
 
 @app.after_request
